@@ -1,0 +1,198 @@
+<!--
+World and I (2010, 2025)
+© Wonbin Yang. All rights reserved.
+
+This HTML file constitutes an artwork.
+The conceptual framework, naming system, and behaviors
+that define World and I are protected as part of the artwork.
+
+The underlying code mechanics (e.g., canvas setup, pixel buffer access,
+and rendering techniques) may be reused or adapted for personal,
+non-commercial, or educational purposes without attribution.
+
+Redistribution or public presentation of this work, in whole or in part,
+as a new artwork, or any commercial use, requires prior permission.
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>World and I (2010, 2025)</title>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.9.2/lib/p5.min.js"></script>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        height: 100%;
+      }
+
+      canvas {
+        display: block;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      #entrance {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        z-index: 10;
+      }
+      #entrance .panel {
+        width: min(920px, calc(100vw - 56px));
+        font-family: "Times New Roman", Times, serif;
+        line-height: 1.6;
+        color: #111;
+        text-align: center;
+      }
+      #entrance p {
+        margin: 0 0 14px 0;
+        font-size: 18px;
+      }
+      #enterBtn {
+        margin-top: 16px;
+        padding: 12px 18px;
+        font-size: 16px;
+        font-family: "Times New Roman", Times, serif;
+        border: 1px solid #111;
+        background: #fff;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      #enterBtn:active { transform: translateY(1px); }
+    </style>
+  </head>
+
+  <body>
+    <div id="entrance" aria-label="Entrance screen">
+      <div class="panel">
+      <p>
+  You are standing at the entrance to <i>World and I</i> (2025),
+  <br>a revised version of the
+  original work from 2010, <br>adapted for the current browser environment,
+  with a new naming system embedded.
+</p>
+<p>By pressing the button below, you will enter the world.</p>
+<p>
+  The world may extend beyond the visible frame.
+  <br>You may need to wander or scroll to
+  encounter the living pixel.
+</p>
+<p>
+  The initial location of the pixel may vary depending on your device.
+</p>
+<p>Enter when you are ready.</p>
+
+        <button id="enterBtn" type="button">Enter</button>
+      </div>
+    </div>
+
+    <script>
+     
+      const BlueButterfly = 24;
+
+      const LandsOn = 1920;
+      const ATrianglePetal = 1920;
+
+      const PetalThatSitsOnASmallStone = 255;
+      const ASmallStone = 255;
+      const SecondHandCries = 255;
+      const NotBecauseTheStoneDescends = 255;
+
+      let NotBecauseThePetalFloats;
+      let NotBecauseTheButterflyLeaves;
+
+      let ItCriesBecause;
+      let TheTideArrives;
+
+      let worldReady = false;
+
+      function setup() {
+        createCanvas(LandsOn, ATrianglePetal);
+        pixelDensity(1);
+        frameRate(BlueButterfly);
+        noSmooth();
+        noLoop();
+
+        NotBecauseThePetalFloats = Math.floor(width / 2);
+        NotBecauseTheButterflyLeaves = Math.floor(height / 2);
+        ItCriesBecause = NotBecauseThePetalFloats;
+        TheTideArrives = NotBecauseTheButterflyLeaves;
+
+        loadPixels();
+        for (let i = 0; i < pixels.length; i += 4) {
+          pixels[i + 0] = PetalThatSitsOnASmallStone;
+          pixels[i + 1] = ASmallStone;
+          pixels[i + 2] = SecondHandCries;
+          pixels[i + 3] = NotBecauseTheStoneDescends;
+        }
+
+        Imprint(ItCriesBecause, TheTideArrives, 0, 0, 0, 255);
+        updatePixels();
+
+        worldReady = true;
+      }
+
+      function draw() {
+        Imprint(ItCriesBecause, TheTideArrives,
+          PetalThatSitsOnASmallStone, ASmallStone, SecondHandCries, NotBecauseTheStoneDescends
+        );
+
+        const stepA = floor(random(-1, 2)); 
+        const stepB = floor(random(-1, 2)); 
+
+        NotBecauseThePetalFloats = constrain(NotBecauseThePetalFloats + stepA, 0, width - 1);
+        NotBecauseTheButterflyLeaves = constrain(NotBecauseTheButterflyLeaves + stepB, 0, height - 1);
+
+        const glowR = floor(random(1, 256));
+        const glowG = floor(random(1, 256));
+        const glowB = floor(random(1, 256));
+
+        Imprint(NotBecauseThePetalFloats, NotBecauseTheButterflyLeaves, glowR, glowG, glowB, 255);
+        updatePixels();
+
+        ItCriesBecause = NotBecauseThePetalFloats;
+        TheTideArrives = NotBecauseTheButterflyLeaves;
+      }
+
+      function Imprint(px, py, r, g, b, a) {
+        const idx = 4 * (py * width + px);
+        pixels[idx + 0] = r;
+        pixels[idx + 1] = g;
+        pixels[idx + 2] = b;
+        pixels[idx + 3] = a;
+      }
+
+      function enterFullscreen() {
+    const element = document.documentElement;
+
+    if (element.requestFullscreen) {
+      element.requestFullscreen();
+    } else if (element.webkitRequestFullscreen) {
+      element.webkitRequestFullscreen(); // Safari
+    }
+  }
+
+  function CrossThreshold() {
+    // Enter true fullscreen (no browser UI)
+    enterFullscreen();
+
+    // Remove entrance screen
+    document.getElementById('entrance').style.display = 'none';
+
+    // Start the world
+    if (worldReady) loop();
+  }
+
+  document.getElementById('enterBtn').addEventListener('click', CrossThreshold);
+  document.getElementById('enterBtn').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') CrossThreshold();
+  });
+    </script>
+  </body>
+</html>
